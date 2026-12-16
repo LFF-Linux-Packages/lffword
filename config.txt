@@ -1,3 +1,0 @@
-installer=lffofficewordinstaller.py
-installeddirpath=/home/{username}/.local/share/applications/LFF-Office/LFF-Word/
-installedfilepath=/home/{username}/.local/share/applications/LFF-Office-Word.desktop

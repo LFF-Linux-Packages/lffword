@@ -1,0 +1,38 @@
+name: Build LPM release asset
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build package
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          VERSION="${VERSION#v}"
+          python -m pip install git+https://github.com/LFF-Linux/LFF-Linux-LPM.git
+          mkdir package-source
+          cp lpm.toml lffword.py package-source/
+          sed -i "s/^version = .*/version = \"$VERSION\"/" package-source/lpm.toml
+          lpm build package-source "$VERSION" --output build/packages
+
+      - name: Publish release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          VERSION="${VERSION#v}"
+          gh release create "v$VERSION" "build/packages/lffword-$VERSION.lpm" --title "LFF Office Word $VERSION" --generate-notes

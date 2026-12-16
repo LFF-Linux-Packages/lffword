@@ -1,0 +1,15 @@
+[package]
+name = "lffword"
+version = "1.0.0"
+description = "LFF Office Word text editor"
+
+[dependencies]
+apt = ["python3-tk"]
+dnf = ["python3-tkinter"]
+yum = ["python3-tkinter"]
+pacman = ["tk"]
+zypper = ["python3-tk"]
+apk = ["py3-tkinter"]
+
+[commands]
+lffword = ["python3", "payload/lffword.py"]
