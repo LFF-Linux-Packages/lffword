@@ -1,9 +1,14 @@
 name: Build LPM release asset
 
 on:
+  workflow_dispatch:
   push:
-    tags:
-      - "v*"
+    branches:
+      - main
+    paths:
+      - "lffword.py"
+      - "lpm.toml"
+      - ".github/workflows/build-lpm.yml"
 
 permissions:
   contents: write
@@ -18,11 +23,14 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Read package version
+        id: package
+        run: echo "version=$(awk -F'\"' '/^version =/ {print $2; exit}' lpm.toml)" >> "$GITHUB_OUTPUT"
+
       - name: Build package
         env:
-          VERSION: ${{ github.ref_name }}
+          VERSION: ${{ steps.package.outputs.version }}
         run: |
-          VERSION="${VERSION#v}"
           python -m pip install git+https://github.com/LFF-Linux/LFF-Linux-LPM.git
           mkdir package-source
           cp lpm.toml lffword.py package-source/
@@ -32,7 +40,10 @@ jobs:
       - name: Publish release asset
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ github.ref_name }}
+          VERSION: ${{ steps.package.outputs.version }}
         run: |
-          VERSION="${VERSION#v}"
-          gh release create "v$VERSION" "build/packages/lffword-$VERSION.lpm" --title "LFF Office Word $VERSION" --generate-notes
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release upload "v$VERSION" "build/packages/lffword-$VERSION.lpm" --clobber
+          else
+            gh release create "v$VERSION" "build/packages/lffword-$VERSION.lpm" --title "LFF Office Word $VERSION" --generate-notes
+          fi
